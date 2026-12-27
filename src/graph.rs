@@ -370,7 +370,11 @@ impl DependencyGraph {
         // A node X is the LCA if no other common node depends on X.
         // In other words, X is LCA if it's not in the reachability set
         // of any other common node.
-        for candidate in &common {
+        // Several nodes can qualify; take the first by name so the answer is stable.
+        let mut sorted: Vec<&String> = common.iter().collect();
+        sorted.sort();
+
+        for &candidate in &sorted {
             let mut is_lca = true;
             for other in &common {
                 if candidate != other {
@@ -389,7 +393,7 @@ impl DependencyGraph {
         }
 
         // Fallback: return any common node (shouldn't normally reach here).
-        common.into_iter().next()
+        sorted.first().map(|s| (*s).clone())
     }
 }
 

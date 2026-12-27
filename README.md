@@ -265,10 +265,15 @@ cargo clippy -- -D warnings
 
 ## Installation
 
-```toml
-[dependencies]
-capability-spec = { git = "https://github.com/SuperInstance/capability-spec-rs" }
+```bash
+cargo add capability-spec
 ```
+
+Published versions are listed on crates.io (see crates.io).
+
+## Version history
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

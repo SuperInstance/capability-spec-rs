@@ -104,11 +104,8 @@ fn days_since(date_str: &str) -> i64 {
     }
 
     // Try to parse just the date portion (first 10 chars of ISO format).
-    let date_part = if date_str.len() >= 10 {
-        &date_str[..10]
-    } else {
-        date_str
-    };
+    // `get` returns None when byte 10 is inside a character; parsing then fails.
+    let date_part = date_str.get(..10).unwrap_or(date_str);
 
     match NaiveDate::parse_from_str(date_part, "%Y-%m-%d") {
         Ok(date) => {
@@ -138,7 +135,16 @@ fn days_since(date_str: &str) -> i64 {
 /// assert!(score > 0.0 && score <= 1.0);
 /// ```
 pub fn score_capability(cap: &Capability) -> f64 {
-    cap.confidence * recency_weight(days_since(&cap.last_used))
+    valid_confidence(cap.confidence) * recency_weight(days_since(&cap.last_used))
+}
+
+/// NaN ("not known") for a confidence outside `[0.0, 1.0]`.
+fn valid_confidence(confidence: f64) -> f64 {
+    if (0.0..=1.0).contains(&confidence) {
+        confidence
+    } else {
+        f64::NAN
+    }
 }
 
 /// Compute the mean score across all capabilities in a schema.
@@ -228,7 +234,16 @@ pub fn compatibility_score(a: &CapabilitySchema, b: &CapabilitySchema) -> f64 {
             let cap_a = &a.capabilities[name];
             let cap_b = &b.capabilities[name];
             // Joint score is limited by the weaker agent.
-            let min_confidence = cap_a.confidence.min(cap_b.confidence);
+            // `f64::min` ignores NaN, so an invalid value is checked first.
+            let (conf_a, conf_b) = (
+                valid_confidence(cap_a.confidence),
+                valid_confidence(cap_b.confidence),
+            );
+            let min_confidence = if conf_a.is_nan() || conf_b.is_nan() {
+                f64::NAN
+            } else {
+                conf_a.min(conf_b)
+            };
             // Use the more recent of the two.
             let days_a = days_since(&cap_a.last_used);
             let days_b = days_since(&cap_b.last_used);
@@ -264,7 +279,9 @@ pub fn rank_capabilities(schema: &CapabilitySchema) -> Vec<String> {
         .collect();
 
     // Sort by score descending (highest first).
-    scored.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
+    // Unknown (NaN) scores go last; equal scores are ordered by name.
+    let key = |score: f64| if score.is_nan() { -1.0 } else { score };
+    scored.sort_by(|a, b| key(b.1).total_cmp(&key(a.1)).then_with(|| a.0.cmp(&b.0)));
 
     scored.into_iter().map(|(name, _)| name).collect()
 }
