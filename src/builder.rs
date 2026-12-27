@@ -249,7 +249,10 @@ impl CapabilitySchemaBuilder {
 
     /// Add an action that requires human approval.
     pub fn require_approval(mut self, action: &str) -> Self {
-        self.schema.constraints.requires_approval.push(action.to_string());
+        self.schema
+            .constraints
+            .requires_approval
+            .push(action.to_string());
         self
     }
 
@@ -287,7 +290,10 @@ impl CapabilitySchemaBuilder {
 
     /// Add a trust score for another agent.
     pub fn trusts(mut self, agent: &str, score: f64) -> Self {
-        self.schema.associates.trusts.insert(agent.to_string(), score);
+        self.schema
+            .associates
+            .trusts
+            .insert(agent.to_string(), score);
         self
     }
 

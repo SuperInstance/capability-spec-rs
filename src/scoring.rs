@@ -378,9 +378,15 @@ mod tests {
     #[test]
     fn test_rank_capabilities() {
         let mut schema = CapabilitySchema::default();
-        schema.capabilities.insert("weak".into(), Capability::new("weak", 0.3));
-        schema.capabilities.insert("strong".into(), Capability::new("strong", 0.9));
-        schema.capabilities.insert("medium".into(), Capability::new("medium", 0.6));
+        schema
+            .capabilities
+            .insert("weak".into(), Capability::new("weak", 0.3));
+        schema
+            .capabilities
+            .insert("strong".into(), Capability::new("strong", 0.9));
+        schema
+            .capabilities
+            .insert("medium".into(), Capability::new("medium", 0.6));
         let ranked = rank_capabilities(&schema);
         assert_eq!(ranked[0], "strong");
         assert_eq!(ranked[1], "medium");

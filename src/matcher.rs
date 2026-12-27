@@ -43,8 +43,8 @@
 
 use std::collections::HashSet;
 
-use crate::scoring::{compatibility_score, match_capabilities};
 use crate::schema::CapabilitySchema;
+use crate::scoring::{compatibility_score, match_capabilities};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CapabilityMatcher
@@ -125,7 +125,12 @@ impl<'a> CapabilityMatcher<'a> {
     /// These are "gaps" from B's perspective — capabilities B would need to
     /// acquire or delegate to match A's profile.
     pub fn gaps_for_b(&self) -> Vec<String> {
-        let b_keys: HashSet<&str> = self.schema_b.capabilities.keys().map(|s| s.as_str()).collect();
+        let b_keys: HashSet<&str> = self
+            .schema_b
+            .capabilities
+            .keys()
+            .map(|s| s.as_str())
+            .collect();
         let mut gaps: Vec<String> = self
             .schema_a
             .capabilities
@@ -141,7 +146,12 @@ impl<'a> CapabilityMatcher<'a> {
     ///
     /// These are "gaps" from A's perspective.
     pub fn gaps_for_a(&self) -> Vec<String> {
-        let a_keys: HashSet<&str> = self.schema_a.capabilities.keys().map(|s| s.as_str()).collect();
+        let a_keys: HashSet<&str> = self
+            .schema_a
+            .capabilities
+            .keys()
+            .map(|s| s.as_str())
+            .collect();
         let mut gaps: Vec<String> = self
             .schema_b
             .capabilities
