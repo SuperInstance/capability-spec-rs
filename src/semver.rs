@@ -6,7 +6,7 @@
 //!
 //! # Versioning Rules
 //!
-//! - **Compatible**: Same major version and minor ≥ target's minor.
+//! - **Compatible**: Same major version and not older than the target.
 //!   - `1.5.0` is compatible with `1.2.0` ✅
 //!   - `2.0.0` is NOT compatible with `1.9.9` ❌
 //!
@@ -110,8 +110,8 @@ impl SemVer {
 
     /// Check if this version is **compatible** with `other`.
     ///
-    /// Two versions are compatible if they share the same major version and
-    /// this version's minor is greater than or equal to the other's.
+    /// This version is compatible with `other` if they share the same major
+    /// version and this one is not older (minor, then patch).
     ///
     /// This follows the semver convention: same major = compatible API surface,
     /// higher minor = superset of features.
@@ -131,7 +131,7 @@ impl SemVer {
     /// assert!(SemVer::new(1, 2, 0).is_compatible(&SemVer::new(1, 2, 0)));
     /// ```
     pub fn is_compatible(&self, other: &SemVer) -> bool {
-        self.major == other.major && self.minor >= other.minor
+        self.major == other.major && self >= other
     }
 
     /// Check if transitioning from this version to `other` would be a **breaking change**.
